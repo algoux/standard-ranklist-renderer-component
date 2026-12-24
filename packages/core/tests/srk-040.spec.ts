@@ -30,6 +30,21 @@ describe('SRK 0.4 rendering', () => {
     ]);
   });
 
+  it('uses SRK 0.4.1 score criteria for ties and preserves partial scores', () => {
+    const input = makeSrk040Preview();
+    input.version = '0.4.1';
+    input.sorter = { algorithm: 'score', config: {} };
+    input.rows.forEach((row, i) => {
+      row.score = { value: 140, time: [i === 0 ? 61 : 62, 's'] };
+      row.statuses = [{ result: 'AC', score: 100 }, { result: 'RJ', score: 40 }, { result: null }];
+    });
+    expect(convertToStaticRanklist(input).rows.map((row) => row.rankValues[0].rank)).toEqual([1, 1, 1]);
+    input.sorter.config.sortCriteria = ['scoreValue.desc', 'scoreTime.asc'];
+    const ranked = convertToStaticRanklist(input);
+    expect(ranked.rows.map((row) => row.rankValues[0].rank)).toEqual([1, 2, 2]);
+    expect(ranked.rows[0].statuses[1].score).toBe(40);
+  });
+
   it('renders signed clocks at the source or configured precision', () => {
     const data = makeSrk040Preview();
     expect(formatRanklistStatusTime('0:02:03', data)).toBe('0:02:03');
