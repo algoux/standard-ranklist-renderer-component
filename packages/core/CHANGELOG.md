@@ -1,5 +1,11 @@
 # @algoux/standard-ranklist-renderer-component-core
 
+## 0.8.1
+
+### Patch Changes
+
+- 541de6f: Use SRK and Utils 0.4.1 to support total-time tie breaks in score ranklists. Equal scores still tie by default.
+
 ## 0.8.0
 
 ### Minor Changes
