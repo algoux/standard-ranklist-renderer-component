@@ -677,7 +677,7 @@ export class Ranklist extends React.Component<RanklistProps, State> {
                               ))}
                               {showDirtColumn && (
                                 <td className="srk-dirt-cell srk--text-right srk--nowrap">
-                                  {calculateDirtPercentage(r)}
+                                  {calculateDirtPercentage(r, data)}
                                 </td>
                               )}
                               {showSEColumn && (

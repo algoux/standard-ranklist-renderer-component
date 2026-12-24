@@ -2,7 +2,7 @@
 
 Multi-package renderer components for [standard-ranklist](https://srk.algoux.org/) data.
 
-Supported srk versions: `>=0.3.0 && <=0.3.14`.
+The renderers support SRK 0.3.x and 0.4.x data. Install `@algoux/standard-ranklist@^0.4.0` for the type definitions.
 
 The repository now publishes framework-specific packages plus shared `core` and `styles` packages. The root package is kept as the monorepo coordinator and documentation entry; new consumers should install the framework package they use.
 

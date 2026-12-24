@@ -1,5 +1,5 @@
 import App from './App.svelte';
-import demoData from '../../../demo.json';
+import demoData from '../../../dev/demo';
 import './style.css';
 
 new App({

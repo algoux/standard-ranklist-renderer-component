@@ -2,14 +2,13 @@ import './index.css';
 
 import React from 'react';
 import ReactDOM from 'react-dom';
-import type * as srk from '@algoux/standard-ranklist';
-import data from '../../../demo.json';
+import data from '../../../dev/demo';
 
 import App from './App';
 
 ReactDOM.render(
   <React.StrictMode>
-    <App initialRanklist={data as srk.Ranklist} />
+    <App initialRanklist={data} />
   </React.StrictMode>,
   document.getElementById('root'),
 );

@@ -9,11 +9,11 @@ importers:
   .:
     devDependencies:
       '@algoux/standard-ranklist':
-        specifier: 0.3.14
-        version: 0.3.14
+        specifier: 0.4.0
+        version: 0.4.0
       '@algoux/standard-ranklist-utils':
-        specifier: ^0.3.5
-        version: 0.3.5(@algoux/standard-ranklist@0.3.14)
+        specifier: ^0.4.0
+        version: 0.4.0(@algoux/standard-ranklist@0.4.0)
       '@changesets/cli':
         specifier: ^2.31.0
         version: 2.31.0(@types/node@14.18.22)
@@ -111,15 +111,15 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@algoux/standard-ranklist-utils':
-        specifier: ^0.3.5
-        version: 0.3.5(@algoux/standard-ranklist@0.3.14)
+        specifier: ^0.4.0
+        version: 0.4.0(@algoux/standard-ranklist@0.4.0)
       tslib:
         specifier: ^2.3.0
         version: 2.4.0
     devDependencies:
       '@algoux/standard-ranklist':
-        specifier: 0.3.14
-        version: 0.3.14
+        specifier: 0.4.0
+        version: 0.4.0
       '@algoux/standard-ranklist-renderer-component-styles':
         specifier: workspace:*
         version: link:../styles
@@ -157,8 +157,8 @@ importers:
   packages/core:
     dependencies:
       '@algoux/standard-ranklist-utils':
-        specifier: ^0.3.5
-        version: 0.3.5(@algoux/standard-ranklist@0.3.14)
+        specifier: ^0.4.0
+        version: 0.4.0(@algoux/standard-ranklist@0.4.0)
       color:
         specifier: ^4.2.3
         version: 4.2.3
@@ -167,8 +167,8 @@ importers:
         version: 7.5.4
     devDependencies:
       '@algoux/standard-ranklist':
-        specifier: 0.3.14
-        version: 0.3.14
+        specifier: 0.4.0
+        version: 0.4.0
 
   packages/react:
     dependencies:
@@ -179,8 +179,8 @@ importers:
         specifier: workspace:*
         version: link:../styles
       '@algoux/standard-ranklist-utils':
-        specifier: ^0.3.5
-        version: 0.3.5(@algoux/standard-ranklist@0.3.14)
+        specifier: ^0.4.0
+        version: 0.4.0(@algoux/standard-ranklist@0.4.0)
       classnames:
         specifier: ^2.3.1
         version: 2.3.1
@@ -192,8 +192,8 @@ importers:
         version: 16.14.0(react@16.14.0)
     devDependencies:
       '@algoux/standard-ranklist':
-        specifier: 0.3.14
-        version: 0.3.14
+        specifier: 0.4.0
+        version: 0.4.0
 
   packages/solid:
     dependencies:
@@ -204,15 +204,15 @@ importers:
         specifier: workspace:*
         version: link:../styles
       '@algoux/standard-ranklist-utils':
-        specifier: ^0.3.5
-        version: 0.3.5(@algoux/standard-ranklist@0.3.14)
+        specifier: ^0.4.0
+        version: 0.4.0(@algoux/standard-ranklist@0.4.0)
       solid-js:
         specifier: '>=1.9.0'
         version: 1.9.12
     devDependencies:
       '@algoux/standard-ranklist':
-        specifier: 0.3.14
-        version: 0.3.14
+        specifier: 0.4.0
+        version: 0.4.0
 
   packages/styles: {}
 
@@ -225,15 +225,15 @@ importers:
         specifier: workspace:*
         version: link:../styles
       '@algoux/standard-ranklist-utils':
-        specifier: ^0.3.5
-        version: 0.3.5(@algoux/standard-ranklist@0.3.14)
+        specifier: ^0.4.0
+        version: 0.4.0(@algoux/standard-ranklist@0.4.0)
       svelte:
         specifier: '>=3.44.0'
         version: 3.59.2
     devDependencies:
       '@algoux/standard-ranklist':
-        specifier: 0.3.14
-        version: 0.3.14
+        specifier: 0.4.0
+        version: 0.4.0
 
   packages/vue:
     dependencies:
@@ -244,15 +244,15 @@ importers:
         specifier: workspace:*
         version: link:../styles
       '@algoux/standard-ranklist-utils':
-        specifier: ^0.3.5
-        version: 0.3.5(@algoux/standard-ranklist@0.3.14)
+        specifier: ^0.4.0
+        version: 0.4.0(@algoux/standard-ranklist@0.4.0)
       vue:
         specifier: '>=3.4.0'
         version: 3.5.33(typescript@5.4.5)
     devDependencies:
       '@algoux/standard-ranklist':
-        specifier: 0.3.14
-        version: 0.3.14
+        specifier: 0.4.0
+        version: 0.4.0
 
 packages:
 
@@ -260,13 +260,13 @@ packages:
     resolution: {integrity: sha512-1Yjs2SvM8TflER/OD3cOjhWWOZb58A2t7wpE2S9XfBYTiIl+XFhQG2bjy4Pu1I+EAlCNUzRDYDdFwFYUKvXcIA==}
     engines: {node: '>=0.10.0'}
 
-  '@algoux/standard-ranklist-utils@0.3.5':
-    resolution: {integrity: sha512-eODr/+xD1Xcva/eTYl4pjnxJywwMDoqYcsgdLdcDb5zPadnIlqmBWVgy6cWVQ6tVE0LpRm4BstB2LeQ+TTrV9Q==}
+  '@algoux/standard-ranklist-utils@0.4.0':
+    resolution: {integrity: sha512-XB6aFjQVWcyj+LiqmsXEpGfPlslZVVevYj1g93IB4htzJc1ymwUq+RfNrk6ziApDIsofLtt/pFeoXx/J90ca/w==}
     peerDependencies:
-      '@algoux/standard-ranklist': '*'
+      '@algoux/standard-ranklist': ^0.4.0
 
-  '@algoux/standard-ranklist@0.3.14':
-    resolution: {integrity: sha512-+MilB1Z8DmiV8EoKzOgbfvbn+TNIQ+7nuJCp+jsONhdJH9fsHKMiZhad2qJZAcXcNf3Xow5+gVMWIE6/NplBew==}
+  '@algoux/standard-ranklist@0.4.0':
+    resolution: {integrity: sha512-bWs+7Ay7446aAT4p5iZtMSz4tX8viWqzkC8sskFYvaPqsiEJy+Mqex15HM0yvwQoNLuvyeWKebygaXdZkqFmWA==}
 
   '@ampproject/remapping@2.2.0':
     resolution: {integrity: sha512-qRmjj8nj9qmLTQXXmaR1cck3UXSRMPrbsLJAasZpF+t3riI71BXed5ebIOYwQntykeZuhjsdweEc9BxH5Jc26w==}
@@ -1736,9 +1736,6 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  bcp-47-match@2.0.2:
-    resolution: {integrity: sha512-zy5swVXwQ25ttElhoN9Dgnqm6VFlMkeDNljvHSGqGNr4zClUosdFzxD+fQHJVmx3g3KY+r//wV/fmBHsa1ErnA==}
-
   better-path-resolve@1.0.0:
     resolution: {integrity: sha512-pbnl5XzGBdrFU/wT4jqmJVPn2B6UHPBOhzMQkY/SPUPB6QtUXtmBHBIwCbXJol93mOpGMnQyP/+BB19q04xj7g==}
     engines: {node: '>=4'}
@@ -2982,6 +2979,7 @@ packages:
   ng-packagr@17.3.0:
     resolution: {integrity: sha512-kMSqxeDgv88SWCoapWNRRN1UdBgwu9/Pw/j7u2WFGmzrIWUFivNWBBSSL94kMxr2La+Z9wMwiL8EwKNvmCpg2A==}
     engines: {node: ^18.13.0 || >=20.9.0}
+    deprecated: This package is deprecated. Use the Angular CLI library builder (@angular/build:library) instead.
     hasBin: true
     peerDependencies:
       '@angular/compiler-cli': ^17.0.0 || ^17.2.0-next.0 || ^17.3.0-next.0
@@ -3841,16 +3839,15 @@ snapshots:
 
   '@aashutoshrathi/word-wrap@1.2.6': {}
 
-  '@algoux/standard-ranklist-utils@0.3.5(@algoux/standard-ranklist@0.3.14)':
+  '@algoux/standard-ranklist-utils@0.4.0(@algoux/standard-ranklist@0.4.0)':
     dependencies:
-      '@algoux/standard-ranklist': 0.3.14
+      '@algoux/standard-ranklist': 0.4.0
       '@types/semver': 7.7.0
-      bcp-47-match: 2.0.2
       bignumber.js: 9.1.1
       semver: 7.5.4
       textcolor: 1.0.2
 
-  '@algoux/standard-ranklist@0.3.14': {}
+  '@algoux/standard-ranklist@0.4.0': {}
 
   '@ampproject/remapping@2.2.0':
     dependencies:
@@ -5347,8 +5344,6 @@ snapshots:
   base64-js@1.5.1: {}
 
   baseline-browser-mapping@2.10.21: {}
-
-  bcp-47-match@2.0.2: {}
 
   better-path-resolve@1.0.0:
     dependencies:

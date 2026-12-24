@@ -331,6 +331,49 @@ export function describeRanklistRenderOptionsContract(adapter: RanklistRenderOpt
       );
     });
 
+    it('uses the configured penalty exemptions for cells, Dirt and footer when summaries omit tries and time', async () => {
+      const data = makeRenderOptionsRanklist({
+        ...baseRanklist,
+        version: '0.4.0',
+        sorter: { algorithm: 'ICPC', config: { noPenaltyResults: ['WA', '?'] } },
+        problems: [baseRanklist.problems[0]],
+        rows: [
+          {
+            ...baseRanklist.rows[0],
+            statuses: [
+              {
+                result: 'AC',
+                solutions: [
+                  { result: 'WA', time: [0, 's'] },
+                  { result: 'WA', time: [1, 's'] },
+                  { result: 'CE', time: [2, 's'] },
+                  { result: 'AC', time: [60.001, 's'] },
+                  { result: 'AC', time: [120, 's'] },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+      const rendered = await adapter.render({
+        data,
+        statusCellPreset: 'detailed',
+        showDirtColumn: true,
+        showProblemStatisticsFooter: true,
+      });
+      cleanups.push(rendered.cleanup);
+      const { container } = rendered;
+      expect(textOf(getStatusCells(container)[0])).toBe('0:01:00.001 (-1)');
+      expect(textOf(container.querySelector('tbody td.srk-dirt-cell'))).toBe('50%');
+      const footer = Array.from(container.querySelectorAll('tfoot tr'));
+      expect(footer.slice(0, 4).map((row) => textOf(row.children[1]))).toEqual([
+        '1 (100%)',
+        '1 (100%)',
+        '2',
+        '1 (50%)',
+      ]);
+    });
+
     it('renders detailed, minimal, and compact status cell presets', async () => {
       const detailed = await renderRanklist({ statusCellPreset: 'detailed' });
       let statusCells = getStatusCells(detailed.container);

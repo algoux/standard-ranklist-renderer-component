@@ -18,7 +18,7 @@ export function SolutionTable({ solutions, problemRevealed = true }: SolutionTab
       </thead>
       <tbody>
         {solutions.map((solution, index) => (
-          <tr key={`${solution.result}_${solution.time[0]}_${index}`}>
+          <tr key={`${solution.result}_${solution.time}_${index}`}>
             <td>
               <SolutionResultLabel result={getSolutionDisplayResult(solution.result, problemRevealed)} />
             </td>

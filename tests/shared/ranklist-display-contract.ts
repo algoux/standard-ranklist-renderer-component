@@ -9,6 +9,7 @@ import statusResultsRanklist from '../fixtures/ranklist/status-results.json';
 import usersMarkersAssetsRanklist from '../fixtures/ranklist/users-markers-assets.json';
 import unsupportedTypeRanklist from '../fixtures/unsupported-type.json';
 import unsupportedVersionRanklist from '../fixtures/unsupported-version.json';
+import { makeSrk040Preview } from '../../dev/srk-040';
 import { makeI18nRanklist } from './ranklist-i18n-fixtures';
 import {
   expectTextIncludes,
@@ -78,6 +79,22 @@ async function withRawRendered(
 
 export function describeRanklistDisplayContract(adapter: RanklistDisplayAdapter) {
   describe(`${adapter.target} Ranklist display contract`, () => {
+    it('renders SRK 0.4 ICPC ranks and medals with default and legacy tie criteria', async () => {
+      await withRendered(adapter, makeSrk040Preview(), (container) => {
+        const cells = getBodyRows(container).map((row) => requireElement(row, 'td'));
+        expect(cells.map(textOf)).toEqual(['1', '1', '3']);
+        expectTextIncludes(getBodyRows(container)[2], 'Cobalt');
+        expect(cells[2].classList.contains('srk-preset-series-segment-bronze')).toBe(true);
+        expectTextIncludes(requireElement(container, 'td.srk-prest-status-block-frozen'), '1');
+      });
+      await withRendered(adapter, makeSrk040Preview(true), (container) => {
+        const cells = getBodyRows(container).map((row) => requireElement(row, 'td'));
+        expect(cells.map(textOf)).toEqual(['1', '1', '1']);
+        expectTextIncludes(getBodyRows(container)[0], 'Cobalt');
+        expect(cells.every((cell) => cell.classList.contains('srk-preset-series-segment-gold'))).toBe(true);
+      });
+    });
+
     it('maps SRK problem status results to stable status cells', async () => {
       await withRendered(adapter, statusResultsRanklist as srk.Ranklist, (container) => {
         expect(getHeaderTexts(container)).toEqual(['Name', 'Score', 'Time', 'A', 'B', 'C', 'D', 'E']);
@@ -227,7 +244,7 @@ export function describeRanklistDisplayContract(adapter: RanklistDisplayAdapter)
       });
 
       await withRawRendered(adapter, unsupportedVersionRanklist as srk.Ranklist, (container) => {
-        expect(textOf(container)).toContain('srk version "0.4.0" is not supported');
+        expect(textOf(container)).toContain('srk version "0.5.0" is not supported');
       });
     });
   });

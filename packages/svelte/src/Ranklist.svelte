@@ -671,7 +671,7 @@
               </slot>
             {/each}
             {#if showDirtColumn}
-              <td class="srk-dirt-cell srk--text-right srk--nowrap">{calculateDirtPercentage(row)}</td>
+              <td class="srk-dirt-cell srk--text-right srk--nowrap">{calculateDirtPercentage(row, data)}</td>
             {/if}
             {#if showSEColumn}
               <td class="srk-se-cell srk--text-right srk--nowrap">{calculateSEValue(row, problemStatistics)}</td>

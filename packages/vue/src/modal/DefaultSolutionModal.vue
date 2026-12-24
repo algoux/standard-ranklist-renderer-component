@@ -20,7 +20,7 @@
       <tbody>
         <tr
           v-for="(solution, index) in cachedPayload.solutions"
-          :key="`${solution.result}_${solution.time?.[0]}_${index}`"
+          :key="`${solution.result}_${solution.time}_${index}`"
         >
           <td>
             <span

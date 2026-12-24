@@ -24,9 +24,9 @@ export function getProgressMaxAvailableMinutes(contest: srk.Contest, localTime: 
 
 export function isProgressEnded(contest: srk.Contest, localTime: number, td = 0): boolean {
   const startAt = new Date(contest.startAt).getTime();
-  const endAt = startAt + formatTimeDuration(contest.duration, 'ms');
+  const length = formatTimeDuration(contest.duration, 'ms');
   const currentTime = localTime - td;
-  return currentTime >= endAt;
+  return currentTime - startAt >= length;
 }
 
 export function buildSliderMarks(maxAvailableMinutes: number): Record<number, string> {
@@ -46,16 +46,15 @@ export function getProgressMetrics(
 ): ProgressMetrics {
   const { contest } = data;
   const startAt = new Date(contest.startAt).getTime();
-  const endAt = startAt + formatTimeDuration(contest.duration, 'ms');
+  const length = formatTimeDuration(contest.duration, 'ms');
   const frozenLength = contest.frozenDuration ? formatTimeDuration(contest.frozenDuration, 'ms') : 0;
   const currentTime = localTime - td;
-  const length = endAt - startAt;
   const frozenBreakpoint = length ? 1 - frozenLength / length : 1;
   const elapsed = Math.min(Math.max(currentTime - startAt, 0), length);
   const remaining = length - elapsed;
-  const frozenAt = endAt - frozenLength;
+  const frozenAt = length - frozenLength;
   const percent = length ? (elapsed / length) * 100 : 0;
-  const normalPercent = length ? (Math.max(Math.min(currentTime, frozenAt) - startAt, 0) / length) * 100 : 0;
+  const normalPercent = length ? (Math.max(Math.min(elapsed, frozenAt), 0) / length) * 100 : 0;
   const normalInnerPercent = Math.min(100, frozenBreakpoint ? normalPercent / frozenBreakpoint : 0);
   const frozenPercent = percent - normalPercent;
   const frozenInnerPercent = Math.min(100, 1 - frozenBreakpoint ? frozenPercent / (1 - frozenBreakpoint) : 0);

@@ -12,12 +12,14 @@
   "files": [
     "dist"
   ],
+  "svelte": "./dist/svelte.js",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "svelte": "./dist/svelte.js",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs",
       "default": "./dist/index.js"
@@ -35,13 +37,13 @@
   "dependencies": {
     "@algoux/standard-ranklist-renderer-component-core": "workspace:*",
     "@algoux/standard-ranklist-renderer-component-styles": "workspace:*",
-    "@algoux/standard-ranklist-utils": "^0.3.5"
+    "@algoux/standard-ranklist-utils": "^0.4.0"
   },
   "devDependencies": {
-    "@algoux/standard-ranklist": "0.3.14"
+    "@algoux/standard-ranklist": "0.4.0"
   },
   "peerDependencies": {
-    "@algoux/standard-ranklist": "*",
+    "@algoux/standard-ranklist": "^0.4.0",
     "svelte": ">=3.44.0"
   }
 }

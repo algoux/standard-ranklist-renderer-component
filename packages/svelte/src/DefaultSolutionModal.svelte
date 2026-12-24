@@ -71,7 +71,7 @@
         </tr>
       </thead>
       <tbody>
-        {#each cachedPayload.solutions as solution, index (`${solution.result}_${solution.time && solution.time[0]}_${index}`)}
+        {#each cachedPayload.solutions as solution, index (`${solution.result}_${solution.time}_${index}`)}
           {@const meta = getSolutionResultMeta(getSolutionDisplayResult(solution.result, cachedPayload.problemRevealed))}
           <tr>
             <td>

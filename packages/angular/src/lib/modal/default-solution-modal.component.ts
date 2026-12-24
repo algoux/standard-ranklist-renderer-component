@@ -103,6 +103,6 @@ export class DefaultSolutionModalComponent implements OnChanges {
   }
 
   trackBySolution(index: number, solution: srk.Solution) {
-    return `${solution.result}_${solution.time?.[0]}_${index}`;
+    return `${solution.result}_${solution.time}_${index}`;
   }
 }

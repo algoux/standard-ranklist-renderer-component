@@ -645,7 +645,7 @@ export function Ranklist(props: RanklistProps) {
                             }}
                           </For>
                           <Show when={props.showDirtColumn}>
-                            <td class="srk-dirt-cell srk--text-right srk--nowrap">{calculateDirtPercentage(row())}</td>
+                            <td class="srk-dirt-cell srk--text-right srk--nowrap">{calculateDirtPercentage(row(), props.data)}</td>
                           </Show>
                           <Show when={props.showSEColumn}>
                             <td class="srk-se-cell srk--text-right srk--nowrap">

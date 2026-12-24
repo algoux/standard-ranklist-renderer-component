@@ -281,7 +281,7 @@
                 </slot>
               </template>
               <td v-if="showDirtColumn" class="srk-dirt-cell srk--text-right srk--nowrap">
-                {{ calculateDirtPercentage(row) }}
+                {{ calculateDirtPercentage(row, props.data) }}
               </td>
               <td v-if="showSEColumn" class="srk-se-cell srk--text-right srk--nowrap">
                 {{ calculateSEValue(row, problemStatistics) }}

@@ -56,6 +56,12 @@ const publishedPackages = {
       'dist/index.cjs',
       'dist/index.d.ts',
       'dist/types.d.ts',
+      'dist/svelte.js',
+      'dist/DefaultSolutionModal.svelte',
+      'dist/DefaultUserModal.svelte',
+      'dist/Modal.svelte',
+      'dist/ProgressBar.svelte',
+      'dist/Ranklist.svelte',
       'dist/DefaultSolutionModal.svelte.d.ts',
       'dist/DefaultUserModal.svelte.d.ts',
       'dist/Modal.svelte.d.ts',
@@ -69,6 +75,12 @@ const publishedPackages = {
       'dist/index.cjs',
       'dist/index.d.ts',
       'dist/types.d.ts',
+      'dist/svelte.js',
+      'dist/DefaultSolutionModal.svelte',
+      'dist/DefaultUserModal.svelte',
+      'dist/Modal.svelte',
+      'dist/ProgressBar.svelte',
+      'dist/Ranklist.svelte',
       'dist/DefaultSolutionModal.svelte.d.ts',
       'dist/DefaultUserModal.svelte.d.ts',
       'dist/Modal.svelte.d.ts',
@@ -191,6 +203,23 @@ describe('package publish contracts', () => {
     }
   });
 
+  it('resolves Core declarations under strict Node16 module resolution', () => {
+    execFileSync(process.execPath, [
+      join(root, 'node_modules/typescript/bin/tsc'),
+      '--noEmit',
+      '--strict',
+      '--target',
+      'ES2020',
+      '--module',
+      'Node16',
+      '--moduleResolution',
+      'Node16',
+      '--types',
+      'node',
+      join(root, 'packages/core/dist/index.d.ts'),
+    ]);
+  });
+
   it('keeps the styles browser entry wired to the published stylesheet', () => {
     const browserEntry = readFileSync(join(root, 'packages/styles/dist/index.browser.js'), 'utf8');
 
@@ -260,6 +289,18 @@ describe('package publish contracts', () => {
     });
 
     expect(output).not.toContain('conflicting export condition');
+  });
+
+  it('shares the application runtime and exposes components to Svelte-aware bundlers', () => {
+    const dir = join(root, 'packages/svelte');
+    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    expect(pkg.exports['.'].svelte).toBe(pkg.svelte);
+    expect(readFileSync(join(dir, pkg.svelte), 'utf8')).toContain('./Ranklist.svelte');
+    for (const entry of [pkg.main, pkg.module]) {
+      const code = readFileSync(join(dir, entry), 'utf8');
+      expect(code).toContain('svelte/internal');
+      expect(code).not.toContain('Function called outside component initialization');
+    }
   });
 
   it('keeps Svelte declaration re-exports pointed at published declaration files', () => {

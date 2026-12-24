@@ -767,7 +767,7 @@ export class RanklistComponent implements OnChanges, DoCheck {
   }
 
   calculateDirtPercentage(row: StaticRanklistRow) {
-    return calculateDirtPercentage(row);
+    return calculateDirtPercentage(row, this.data);
   }
 
   calculateSEValue(row: StaticRanklistRow, problemStatistics: ProblemStatisticsFooter[]) {

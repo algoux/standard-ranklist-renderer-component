@@ -4,11 +4,12 @@ import {
   EnumTheme,
   formatTimeDuration,
   numberToAlphabet,
+  parseTimeDuration,
   resolveStyle,
   resolveText,
   secToTimeStr,
 } from '@algoux/standard-ranklist-utils';
-import type { StaticRanklist, StaticRanklistRow } from './types';
+import type { StaticRanklist, StaticRanklistRow } from './types.js';
 
 export const defaultBackgroundColor: Record<EnumTheme, string> = {
   [EnumTheme.light]: '#ffffff',
@@ -163,8 +164,33 @@ export function getSolutionResultMeta(result: srk.Solution['result']): SolutionR
   }
 }
 
-export function getAcceptedStatusDetails(status: srk.RankProblemStatus): string {
-  return `${status.tries}/${status.time ? formatTimeDuration(status.time, 'min', Math.floor) : '-'}`;
+// Summary fields can reflect a rejudge. Only fill missing details, without changing the confirmed result.
+function resolveStatusDetails(status: srk.RankProblemStatus, ranklist?: srk.Ranklist): srk.RankProblemStatus {
+  if (!status.result || ranklist?.sorter?.algorithm === 'score') return status;
+  const accepted = isAcceptedRankProblemStatus(status);
+  if (status.tries != null && (!accepted || status.time != null)) return status;
+  if (!status.solutions?.length) return status;
+
+  const exempt = getNoPenaltyResults(ranklist);
+  let tries = accepted ? 1 : 0;
+  let time = status.time;
+  for (const solution of status.solutions) {
+    const { result } = solution;
+    if (result === 'AC' || result === 'FB') {
+      if (accepted) time ??= solution.time;
+      break;
+    }
+    // Frozen attempts stay visible on unsolved cells, but only penalized attempts count towards an AC.
+    if (result && ((!accepted && result === '?') || !exempt.includes(result as srk.SolutionResultFull))) {
+      tries += 1;
+    }
+  }
+  return { ...status, tries: status.tries ?? tries, time };
+}
+
+export function getAcceptedStatusDetails(status: srk.RankProblemStatus, ranklist?: srk.Ranklist): string {
+  const { tries, time } = resolveStatusDetails(status, ranklist);
+  return `${tries ?? '-'}/${time ? formatTimeDuration(time, 'min', Math.floor) : '-'}`;
 }
 
 export function isAcceptedRankProblemStatus(status: srk.RankProblemStatus | undefined): boolean {
@@ -175,8 +201,9 @@ export function isRejectedRankProblemStatus(status: srk.RankProblemStatus | unde
   return status?.result === 'RJ' || status?.result === '?';
 }
 
-export function getRankProblemStatusTries(status: srk.RankProblemStatus | undefined): number {
-  return status?.tries || 0;
+export function getRankProblemStatusTries(status: srk.RankProblemStatus | undefined, ranklist?: srk.Ranklist): number {
+  if (!status) return 0;
+  return resolveStatusDetails(status, ranklist).tries ?? 0;
 }
 
 export function getRankProblemStatusCellClassName(
@@ -214,16 +241,13 @@ export function getLastPenaltySolution(
   ranklist: srk.Ranklist,
 ): srk.Solution | undefined {
   const noPenaltyResults = getNoPenaltyResults(ranklist);
-  const solutions = status.solutions || [];
-
-  for (let index = solutions.length - 1; index >= 0; index -= 1) {
-    const solution = solutions[index];
-    if (!noPenaltyResults.includes(solution.result as srk.SolutionResultFull)) {
-      return solution;
-    }
+  let lastPenalty: srk.Solution | undefined;
+  for (const solution of status.solutions || []) {
+    const { result } = solution;
+    if (result === 'AC' || result === 'FB') break;
+    if (result && !noPenaltyResults.includes(result as srk.SolutionResultFull)) lastPenalty = solution;
   }
-
-  return undefined;
+  return lastPenalty;
 }
 
 export function formatRanklistStatusTime(time: srk.TimeDuration | undefined, ranklist: srk.Ranklist): string {
@@ -231,26 +255,40 @@ export function formatRanklistStatusTime(time: srk.TimeDuration | undefined, ran
     return '-';
   }
 
-  const precision = getRanklistTimePrecision(time, ranklist);
-  if (precision === 'ms') {
-    const totalMs = Math.floor(formatTimeDuration(time, 'ms'));
-    const totalSeconds = Math.floor(totalMs / 1000);
-    return `${formatClockSeconds(totalSeconds)}.${padNumber(totalMs % 1000, 3)}`;
+  const duration = parseTimeDuration(time);
+  const precision = ranklist.sorter?.algorithm === 'ICPC' && ranklist.sorter.config?.timePrecision;
+  return formatDurationClock(duration, precision || getClockPrecision(duration));
+}
+
+function getClockPrecision(duration: [number, srk.TimeUnit]): srk.TimeUnit {
+  // Keep declared precision for integral ticks, including clock strings with trailing zeroes.
+  if (Number.isInteger(duration[0])) return duration[1];
+  for (const unit of ['s', 'ms', 'us'] as const) {
+    if (Number.isInteger(formatTimeDuration(duration, unit))) return unit;
+  }
+  return 'ns';
+}
+
+function formatDurationClock(duration: [number, srk.TimeUnit], precision: srk.TimeUnit): string {
+  const sign = duration[0] < 0 ? '-' : '';
+  if (precision === 'm' || precision === 'min' || precision === 'h' || precision === 'd') {
+    const minutes = Math.floor(Math.abs(formatTimeDuration(duration, 'min')));
+    return `${sign}${Math.floor(minutes / 60)}:${padNumber(minutes % 60, 2)}`;
   }
 
-  if (precision === 's') {
-    return formatClockSeconds(Math.floor(formatTimeDuration(time, 's')));
-  }
-
-  const totalMinutes = Math.floor(formatTimeDuration(time, 'min'));
-  return `${Math.floor(totalMinutes / 60)}:${padNumber(totalMinutes % 60, 2)}`;
+  const digits = { s: 0, ms: 3, us: 6, ns: 9 }[precision];
+  const scale = 10 ** digits;
+  const ticks = Math.floor(Math.abs(formatTimeDuration(duration, precision)));
+  const fraction = digits ? `.${padNumber(ticks % scale, digits)}` : '';
+  return sign + secToTimeStr(Math.floor(ticks / scale)) + fraction;
 }
 
 export function getRankProblemStatusCellPresentation(
-  status: srk.RankProblemStatus,
+  summary: srk.RankProblemStatus,
   ranklist: srk.Ranklist,
   preset: RanklistStatusCellPreset = 'classic',
 ): RanklistStatusCellPresentation {
+  const status = resolveStatusDetails(summary, ranklist);
   if (!status.result) {
     return {};
   }
@@ -264,7 +302,7 @@ export function getRankProblemStatusCellPresentation(
 
   if (preset === 'classic') {
     if (isAcceptedRankProblemStatus(status)) {
-      const details = getAcceptedStatusDetails(status);
+      const details = getAcceptedStatusDetails(status, ranklist);
       return { primary: details };
     }
 
@@ -368,13 +406,13 @@ function formatScoreStatusTime(
   return `${formatTimeDuration(time, 'min', Math.floor)}min`;
 }
 
-export function calculateDirtPercentage(row: Pick<StaticRanklistRow, 'statuses'>): string {
+export function calculateDirtPercentage(row: Pick<StaticRanklistRow, 'statuses'>, ranklist?: srk.Ranklist): string {
   const totals = row.statuses.reduce(
     (result, status) => {
       if (!isAcceptedRankProblemStatus(status)) {
         return result;
       }
-      const tries = getRankProblemStatusTries(status);
+      const tries = getRankProblemStatusTries(status, ranklist);
       return {
         wrong: result.wrong + Math.max(tries - 1, 0),
         submitted: result.submitted + tries,
@@ -404,8 +442,10 @@ export function calculateProblemStatisticsFooter(ranklist: StaticRanklist): Prob
     };
 
     ranklist.rows.forEach((row) => {
-      const status = row.statuses[problemIndex];
-      const tries = getRankProblemStatusTries(status);
+      const summary = row.statuses[problemIndex];
+      if (!summary) return;
+      const status = resolveStatusDetails(summary, ranklist);
+      const tries = status.tries ?? 0;
 
       if (tries > 0) {
         stat.attempted += 1;
@@ -502,23 +542,17 @@ export function getSolutionModalTitle(
 }
 
 export function formatSolutionTimestamp(solution: srk.Solution): string {
-  return secToTimeStr(formatTimeDuration(solution.time, 's'));
+  const duration = parseTimeDuration(solution.time);
+  const unit = getClockPrecision(duration);
+  return formatDurationClock(duration, unit === 'ns' || unit === 'us' || unit === 'ms' ? unit : 's');
 }
 
 export function shouldShowTimeColumn(rows: srk.RanklistRow[]): boolean {
   return rows.some((row) => Boolean(row.score?.time));
 }
 
-function getRanklistTimePrecision(time: srk.TimeDuration, ranklist: srk.Ranklist): srk.TimeUnit {
-  const sorter = ranklist.sorter;
-  if (sorter?.algorithm === 'ICPC' && sorter.config.timePrecision) {
-    return sorter.config.timePrecision;
-  }
-  return time[1];
-}
-
-function getNoPenaltyResults(ranklist: srk.Ranklist): srk.SolutionResultFull[] {
-  const sorter = ranklist.sorter;
+function getNoPenaltyResults(ranklist?: srk.Ranklist): srk.SolutionResultFull[] {
+  const sorter = ranklist?.sorter;
   if (sorter?.algorithm === 'ICPC' && sorter.config.noPenaltyResults) {
     return sorter.config.noPenaltyResults;
   }
@@ -537,14 +571,7 @@ function formatAverageHardnessValue(value: number): string {
 }
 
 function compareTimeDuration(a: srk.TimeDuration, b: srk.TimeDuration): number {
-  return formatTimeDuration(a, 'ms') - formatTimeDuration(b, 'ms');
-}
-
-function formatClockSeconds(totalSeconds: number): string {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  return `${hours}:${padNumber(minutes, 2)}:${padNumber(seconds, 2)}`;
+  return formatTimeDuration(a, 'ns') - formatTimeDuration(b, 'ns');
 }
 
 function padNumber(num: number, size: number): string {
