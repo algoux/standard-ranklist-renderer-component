@@ -1,5 +1,11 @@
 # @algoux/standard-ranklist-renderer-component-core
 
+## 0.8.0
+
+### Minor Changes
+
+- 6fb45b6: Support SRK 0.4.0 ICPC tie criteria, signed clock strings and tuple durations through nanoseconds. Fill missing status details from submission history using the configured penalty rules.
+
 ## 0.7.3
 
 ### Patch Changes
